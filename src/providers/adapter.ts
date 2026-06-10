@@ -171,7 +171,7 @@ function normalizeOptions(options?: any): Record<string, any> {
 
 async function extractErrorMessage(response: Response, fallback: string): Promise<string> {
   try {
-    const data = await response.json();
+    const data = await response.json() as Record<string, any>;
     return data.error?.message || data.message || fallback;
   } catch {
     return fallback;
@@ -266,8 +266,9 @@ class OpenAIAdapter implements ProviderAdapter {
           headers: buildHeaders(this.config.type, apiKey),
         });
         if (!response.ok) continue;
-        const data = await response.json();
-        const names = (Array.isArray(data?.data) ? data.data : Array.isArray(data?.models) ? data.models : [])
+        const data = await response.json() as Record<string, any>;
+        const modelsList: any[] = Array.isArray(data?.data) ? data.data : Array.isArray(data?.models) ? data.models : [];
+        const names = modelsList
           .map((m: any) => m?.id || m?.name || m?.model || m?.model_id)
           .filter((n: any) => typeof n === "string" && n.trim());
         if (names.length > 0) return Array.from(new Set(names));
@@ -339,8 +340,9 @@ class AnthropicAdapter implements ProviderAdapter {
           headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
         });
         if (!response.ok) continue;
-        const data = await response.json();
-        const names = (Array.isArray(data?.data) ? data.data : [])
+        const data = await response.json() as Record<string, any>;
+        const modelsList: any[] = Array.isArray(data?.data) ? data.data : [];
+        const names = modelsList
           .map((m: any) => m?.id)
           .filter((n: any) => typeof n === "string" && n.trim());
         if (names.length > 0) return Array.from(new Set(names));
@@ -378,7 +380,7 @@ class AnthropicAdapter implements ProviderAdapter {
 
     if (!response.ok) throw new Error(await extractErrorMessage(response, `API error: ${response.status}`));
 
-    const data = await response.json();
+    const data = await response.json() as Record<string, any>;
     return {
       id: data.id,
       choices: [{ message: { role: "assistant", content: data.content?.[0]?.text ?? "" }, finish_reason: data.stop_reason ?? "stop" }],
@@ -470,8 +472,9 @@ class ByteDanceAdapter implements ProviderAdapter {
       try {
         const response = await fetch(url, { headers: { Authorization: `Bearer ${apiKey}` } });
         if (!response.ok) continue;
-        const data = await response.json();
-        const names = (Array.isArray(data?.data) ? data.data : [])
+        const data = await response.json() as Record<string, any>;
+        const modelsList: any[] = Array.isArray(data?.data) ? data.data : [];
+        const names = modelsList
           .map((m: any) => m?.id || m?.name)
           .filter((n: any) => typeof n === "string" && n.trim());
         if (names.length > 0) return Array.from(new Set(names));

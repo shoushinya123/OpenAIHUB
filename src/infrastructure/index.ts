@@ -54,7 +54,9 @@ export class EnvRedisProvider implements RedisProvider {
       if (!url) return null;
 
       try {
-        const client = new (await import("ioredis")).default(url, {
+        const RedisModule = await import("ioredis");
+        const RedisCtor = (RedisModule as any).default || RedisModule;
+        const client = new RedisCtor(url, {
           lazyConnect: true,
           maxRetriesPerRequest: 1,
           enableOfflineQueue: false,
